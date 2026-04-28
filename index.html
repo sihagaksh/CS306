@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step Automaton Simulator — CS306</title>
+  <meta name="description" content="Interactive simulator for Step Automata as defined in 'Step Automata' by Yong Wang (arXiv:2603.08043). Supports sequential and step (multiset) transitions.">
+  <link rel="stylesheet" href="style.css">
+  <!-- D3.js for graph visualization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ════════════════ HEADER ════════════════ -->
+  <header id="header">
+    <div class="logo">
+      <div class="logo-icon">𝒜</div>
+      <div>
+        <div class="logo-text">Step Automaton Simulator</div>
+        <div class="logo-sub">Wang 2026 · arXiv:2603.08043</div>
+      </div>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="acceptance-wrap">
+      <span class="acceptance-label">Result</span>
+      <span id="acceptance-badge" class="badge badge-neutral">—</span>
+    </div>
+  </header>
+
+  <!-- ════════════════ LEFT PANEL — Automaton Editor ════════════════ -->
+  <aside class="panel" id="left-panel">
+    <div class="panel-header">
+      <span class="panel-icon">⚙️</span>
+      <span class="panel-title">Automaton Editor</span>
+    </div>
+    <div class="panel-body">
+
+      <!-- Info cards -->
+      <div class="section-label">Overview</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-label">States |Q|</div>
+          <div class="info-card-val" id="info-states">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Alphabet Σ</div>
+          <div class="info-card-val" id="info-alpha">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Start q₀</div>
+          <div class="info-card-val" id="info-start">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Accepting F</div>
+          <div class="info-card-val" id="info-accept">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Seq. δ</div>
+          <div class="info-card-val" id="info-seq">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Step γ</div>
+          <div class="info-card-val" id="info-step">—</div>
+        </div>
+      </div>
+
+      <!-- JSON editor -->
+      <div class="section-label">JSON Definition</div>
+      <div class="editor-wrap">
+        <textarea id="json-editor" class="json-editor" spellcheck="false"
+          aria-label="Automaton JSON definition"></textarea>
+        <div class="editor-actions">
+          <button id="btn-load" class="btn btn-primary">⟳ Load Automaton</button>
+          <button id="btn-load-example" class="btn btn-sm">📄 Example</button>
+          <button id="btn-copy-json" class="btn btn-sm">⎘ Copy</button>
+          <button id="btn-download" class="btn btn-sm">↓ Save</button>
+        </div>
+      </div>
+
+      <!-- Quick-add via UI -->
+      <div class="section-label">Quick Add</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-add-state" class="btn btn-sm btn-gold">+ State</button>
+        <button id="btn-add-trans" class="btn btn-sm btn-gold">+ Transition</button>
+      </div>
+
+      <!-- Transition table -->
+      <div class="section-label">Transitions</div>
+      <div class="trans-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>From</th>
+              <th>Type</th>
+              <th>Token</th>
+              <th>To</th>
+            </tr>
+          </thead>
+          <tbody id="trans-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Legend -->
+      <div class="section-label">Legend</div>
+      <div style="font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:5px;">
+        <div><span style="color:#60a5fa">━━</span> Sequential transition (δ) — single symbol</div>
+        <div><span style="color:#f472b6">━━</span> Step transition (γ) — multiset ⟨|…|⟩</div>
+        <div><span style="color:#f59e0b">●</span> Currently active state(s)</div>
+        <div><span style="color:#10b981">⊙</span> Accepting state (double circle)</div>
+        <div><span style="color:#1d4ed8">▶</span> Start state (arrow indicator)</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════════════════ CENTER — Graph + Input + Controls ════════════════ -->
+  <main id="center-panel">
+
+    <!-- Graph visualization -->
+    <section id="graph-section">
+      <div id="graph-container"></div>
+      <div class="graph-hint">Scroll to zoom · Drag nodes · Drag canvas to pan</div>
+    </section>
+
+    <!-- Input strip -->
+    <div id="input-strip">
+      <div class="input-row">
+        <span class="input-label">Input w</span>
+        <input id="input-text" type="text"
+          placeholder="e.g.  a ⟨|b,c|⟩ d   or   step(b,c)   or   a 1 b"
+          aria-label="Input word">
+        <button id="btn-parse-input" class="btn btn-primary">Parse ▶</button>
+      </div>
+
+      <!-- Token bar -->
+      <div id="token-bar" aria-label="Token sequence"></div>
+    </div>
+
+    <!-- Controls -->
+    <div id="controls-bar">
+      <div class="controls-group">
+        <button id="btn-step-back" class="btn" disabled title="Step backward">◀ Back</button>
+        <button id="btn-step-fwd"  class="btn" disabled title="Step forward">Step ▶</button>
+        <button id="btn-play"      class="btn btn-gold" disabled title="Auto-play simulation">▶ Play</button>
+        <button id="btn-run-all"   class="btn" disabled title="Run to completion">▶▶ Run All</button>
+      </div>
+      <div class="controls-sep"></div>
+      <button id="btn-reset-sim" class="btn" disabled title="Reset simulation">↺ Reset</button>
+      <div class="speed-wrap">
+        <span class="speed-label">Speed</span>
+        <input id="speed-slider" type="range" min="1" max="10" value="5" title="Playback speed">
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════ RIGHT PANEL — Simulation Trace ════════════════ -->
+  <aside class="panel panel-right" id="right-panel">
+    <div class="panel-header">
+      <span class="panel-icon">📋</span>
+      <span class="panel-title">Simulation Trace</span>
+    </div>
+    <div class="panel-body">
+      <div class="section-label">Execution Steps</div>
+      <ul class="trace-list" id="trace-list" aria-live="polite" aria-label="Simulation trace">
+        <li class="trace-empty">
+          Define an automaton, enter an input word, press <strong>Parse ▶</strong> then step through.
+        </li>
+      </ul>
+
+      <!-- Formal definition reminder -->
+      <div class="section-label">SA Definition</div>
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.7;font-family:var(--font-mono);">
+        <div>A = (Q, F, δ, γ)</div>
+        <div style="color:var(--text-dim);font-size:10px;margin-top:4px;">
+          Q  — finite set of states<br>
+          F  — accepting states F ⊆ Q<br>
+          δ  — seq. transitions (Q\F)×Σ → 2^Q<br>
+          γ  — step transitions (Q\F)×U → 2^Q<br>
+        </div>
+        <div style="margin-top:8px;color:var(--accent-2);">
+          Run semantics:<br>
+          <span style="color:var(--text-dim);">
+          q—1→q (empty)<br>
+          q—a→q' if q'∈δ(q,a)<br>
+          q—U→q' if q'∈γ(q,U)<br>
+          </span>
+        </div>
+        <div style="margin-top:8px;">
+          Accept: q₀ —w→ q' ∈ F
+        </div>
+      </div>
+
+      <!-- Step notation reminder -->
+      <div class="section-label">Input Syntax</div>
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.8;font-family:var(--font-mono);">
+        <code style="color:var(--text-dim);">a b c</code> — sequence of symbols<br>
+        <code style="color:var(--pink);">⟨|b,c|⟩</code> — step (unordered multiset)<br>
+        <code style="color:var(--pink);">step(b,c)</code> — step (ASCII alternative)<br>
+        <code style="color:var(--pink);">&lt;|b,c|&gt;</code> — step (bracket alternative)<br>
+        <code style="color:var(--text-muted);">1</code> — empty action (identity)
+      </div>
+    </div>
+  </aside>
+
+</div><!-- /#app -->
+
+<!-- ════════════════ MODAL (Add State / Transition) ════════════════ -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Add State</span>
+      <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ════════════════ TOAST container ════════════════ -->
+<div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+<!-- ════════════════ Boot ════════════════ -->
+<script type="module">
+  import { init } from './ui.js';
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
