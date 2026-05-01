@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step Turing Machine Simulator — CS306</title>
+  <meta name="description" content="Interactive simulator for Step Turing Machines.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Specific styles for STM Tapes */
+    .tape-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(0,0,0,0.2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+    .tape-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tape-label {
+      width: 60px;
+      font-size: 10px;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .tape-cells {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tape-cell {
+      width: 28px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      position: relative;
+    }
+    .tape-cell.active {
+      border-color: var(--gold);
+      background: rgba(245,158,11,0.15);
+      box-shadow: 0 0 8px var(--gold-glow);
+    }
+    .tape-cell.active::after {
+      content: '▲';
+      position: absolute;
+      bottom: -14px;
+      font-size: 10px;
+      color: var(--gold);
+    }
+    
+    /* Planar Tape Grid */
+    .planar-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 8px;
+      overflow: auto;
+      max-height: 200px;
+    }
+    .planar-row {
+      display: flex;
+      gap: 2px;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="logo">
+      <div class="logo-icon">𝒯</div>
+      <div>
+        <div class="logo-text">Step Turing Machine</div>
+        <div class="logo-sub">Wang 2026 · arXiv:2603.08043</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-left:20px;">
+      <a href="index.html" class="badge badge-neutral" style="text-decoration:none;">Step Automaton</a>
+      <a href="stm.html" class="badge badge-accept" style="text-decoration:none;">Step Turing Machine</a>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="acceptance-wrap">
+      <span class="acceptance-label">Result</span>
+      <span id="acceptance-badge" class="badge badge-neutral">—</span>
+    </div>
+  </header>
+
+  <!-- LEFT PANEL — Editor -->
+  <aside class="panel" id="left-panel">
+    <div class="panel-header">
+      <span class="panel-icon">⚙️</span>
+      <span class="panel-title">STM Editor</span>
+    </div>
+    <div class="panel-body">
+
+      <!-- States UI -->
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>States (Q)</span>
+        <button id="btn-add-state" class="btn btn-sm btn-gold">+ State</button>
+      </div>
+      <div id="states-list" style="display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto;margin-top:8px;margin-bottom:12px;">
+      </div>
+
+      <!-- Transitions -->
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Transitions</span>
+        <button id="btn-add-trans" class="btn btn-sm btn-gold">+ Trans</button>
+      </div>
+      <div class="trans-table-wrap" style="max-height: 250px;">
+        <table>
+          <thead>
+            <tr>
+              <th>From</th>
+              <th>Type</th>
+              <th>Rule</th>
+              <th>To</th>
+              <th>Act</th>
+            </tr>
+          </thead>
+          <tbody id="trans-table-body"></tbody>
+        </table>
+      </div>
+      
+      <!-- Input Config -->
+      <div class="section-label" style="margin-top:12px;">Initial Input Tape</div>
+      <div style="display:flex;gap:8px;">
+        <input id="input-initial-tape" type="text" class="modal-input" placeholder="e.g. 1010" style="flex:1;">
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- CENTER — Tapes + Controls -->
+  <main id="center-panel">
+
+    <!-- Visualization Section -->
+    <section id="graph-section" style="display:flex;flex-direction:column;">
+      <!-- Graph at top half -->
+      <div id="graph-container" style="flex:1; min-height: 200px;"></div>
+      
+      <!-- Tapes at bottom half -->
+      <div class="tape-container" style="flex:1; border-top: 1px solid var(--border); border-radius:0; border-left:none; border-right:none; border-bottom:none;">
+        <div class="section-label">Machine Tapes</div>
+        
+        <div class="tape-row">
+          <div class="tape-label">Input</div>
+          <div class="tape-cells" id="ui-tape-input"></div>
+        </div>
+        
+        <div class="tape-row" style="align-items:flex-start;">
+          <div class="tape-label">Planar<br><span style="font-size:8px;font-weight:normal;">(Step Tape)</span></div>
+          <div class="planar-grid" id="ui-tape-planar"></div>
+        </div>
+        
+        <div class="tape-row">
+          <div class="tape-label">Output</div>
+          <div class="tape-cells" id="ui-tape-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <div id="controls-bar">
+      <div class="controls-group">
+        <button id="btn-init" class="btn btn-primary" title="Initialize with Input">⟳ Init</button>
+        <button id="btn-step-fwd"  class="btn" disabled title="Step forward">Step ▶</button>
+        <button id="btn-play"      class="btn btn-gold" disabled title="Auto-play simulation">▶ Play</button>
+      </div>
+      <div class="controls-sep"></div>
+      <button id="btn-reset-sim" class="btn" disabled title="Reset simulation">↺ Reset</button>
+      <div class="speed-wrap">
+        <span class="speed-label">Speed</span>
+        <input id="speed-slider" type="range" min="1" max="10" value="5" title="Playback speed">
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL — Simulation Trace -->
+  <aside class="panel panel-right" id="right-panel">
+    <div class="panel-header">
+      <span class="panel-icon">📋</span>
+      <span class="panel-title">Trace</span>
+    </div>
+    <div class="panel-body">
+      <ul class="trace-list" id="trace-list">
+        <li class="trace-empty">Initialize machine to start trace.</li>
+      </ul>
+      
+      <div class="section-label" style="margin-top:auto;">STM Semantics</div>
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.7;font-family:var(--font-mono);">
+        <div>δ (Read Input):<br><span style="color:var(--text-dim);">Read from Input → Write to Planar → Move Input Right</span></div>
+        <div style="margin-top:6px;">γ (Write Output):<br><span style="color:var(--text-dim);">Read from Planar → Write to Output → Move Output Right</span></div>
+        <div style="margin-top:6px;">η (Step Transition):<br><span style="color:var(--text-dim);">Read Planar Col → Execute Step U → Write Planar Col → Move Planar Left/Right</span></div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- MODAL (Add State) -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal" id="modal-content">
+  </div>
+</div>
+
+<div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+<script type="module">
+  import { init } from './stm-ui.js';
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

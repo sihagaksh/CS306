@@ -83,32 +83,59 @@ export function renderGraph (automaton, activeStates = new Set()) {
   const d3 = window.d3;
   _currentHighlight = activeStates;
 
+  // Retrieve old positions if they exist
+  const oldNodes = new Map(_nodeGroup ? _nodeGroup.selectAll('g.node').data().map(d => [d.id, d]) : []);
+
   // ── Build node list ────────────────────────────────────────────────────
-  const nodes = [...automaton.states.values()].map(s => ({
-    id: s.id,
-    isStart: s.isStart,
-    isAccepting: s.isAccepting
-  }));
+  const nodes = [...automaton.states.values()].map(s => {
+    const old = oldNodes.get(s.id);
+    return {
+      id: s.id,
+      isStart: s.isStart,
+      isAccepting: s.isAccepting,
+      x: old?.x,
+      y: old?.y,
+      fx: old?.fx,
+      fy: old?.fy,
+      vx: old?.vx,
+      vy: old?.vy
+    };
+  });
 
   // ── Build edge list ────────────────────────────────────────────────────
   const edges = [];
 
-  // Sequential transitions
-  for (const [key, targets] of automaton.delta) {
-    const [from, symbol] = key.split('::');
-    for (const to of targets) {
-      edges.push({ from, to, label: symbol, type: 'sequential' });
+  if (automaton.eta !== undefined) {
+    // It's a StepTuringMachine
+    for (const d of automaton.delta) {
+      edges.push({ from: d.from, to: d.to, label: `δ(${d.readInput}→R${d.writeRow})`, type: 'sequential' });
     }
-  }
+    for (const g of automaton.gamma) {
+      edges.push({ from: g.from, to: g.to, label: `γ(R${g.readRow}=${g.expectedPlanarSymbol}→${g.writeOutput})`, type: 'step' });
+    }
+    for (const e of automaton.eta) {
+      const stepStr = e.step.map(s => s.count > 1 ? `${s.symbol}×${s.count}` : s.symbol).join(',');
+      edges.push({ from: e.from, to: e.to, label: `η(⟨|${stepStr}|⟩,${e.move})`, type: 'step' });
+    }
+  } else {
+    // It's a StepAutomaton
+    // Sequential transitions
+    for (const [key, targets] of automaton.delta) {
+      const [from, symbol] = key.split('::');
+      for (const to of targets) {
+        edges.push({ from, to, label: symbol, type: 'sequential' });
+      }
+    }
 
-  // Step transitions
-  for (const g of automaton.gamma) {
-    const inner = g.step.map(({ symbol, count }) =>
-      count > 1 ? `${symbol}×${count}` : symbol
-    ).join(',');
-    const label = `⟨|${inner}|⟩`;
-    for (const to of g.to) {
-      edges.push({ from: g.from, to, label, type: 'step' });
+    // Step transitions
+    for (const g of automaton.gamma) {
+      const inner = g.step.map(({ symbol, count }) =>
+        count > 1 ? `${symbol}×${count}` : symbol
+      ).join(',');
+      const label = `⟨|${inner}|⟩`;
+      for (const to of g.to) {
+        edges.push({ from: g.from, to, label, type: 'step' });
+      }
     }
   }
 
@@ -182,7 +209,7 @@ export function renderGraph (automaton, activeStates = new Set()) {
     .call(d3.drag()
       .on('start', (event, d) => { if (!event.active) _sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
       .on('drag',  (event, d) => { d.fx = event.x; d.fy = event.y; })
-      .on('end',   (event, d) => { if (!event.active) _sim.alphaTarget(0); d.fx = null; d.fy = null; })
+      .on('end',   (event, d) => { if (!event.active) _sim.alphaTarget(0); })
     );
 
   // Outer ring for accepting states

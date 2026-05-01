@@ -56,7 +56,46 @@ export class StepAutomaton {
 
   addState (id, isStart = false, isAccepting = false) {
     if (this.states.has(id)) throw new Error(`State '${id}' already exists`);
+    if (isStart) {
+      for (const s of this.states.values()) s.isStart = false;
+    }
     this.states.set(id, { id, isStart, isAccepting });
+  }
+
+  updateState (id, isStart, isAccepting) {
+    const s = this.states.get(id);
+    if (!s) throw new Error(`Unknown state '${id}'`);
+    if (isStart) {
+      for (const other of this.states.values()) other.isStart = false;
+    }
+    s.isStart = isStart;
+    s.isAccepting = isAccepting;
+  }
+
+  removeState (id) {
+    if (!this.states.has(id)) throw new Error(`Unknown state '${id}'`);
+    this.states.delete(id);
+    
+    // Remove transitions involving this state
+    for (const key of this.delta.keys()) {
+      if (key.startsWith(`${id}::`)) {
+        this.delta.delete(key);
+      } else {
+        const targets = this.delta.get(key);
+        targets.delete(id);
+        if (targets.size === 0) this.delta.delete(key);
+      }
+    }
+    
+    this.gamma = this.gamma.filter(g => {
+      if (g.from === id) return false;
+      g.to = g.to.filter(t => t !== id);
+      return g.to.length > 0;
+    });
+  }
+
+  setAlphabet (alphabetArray) {
+    this.alphabet = alphabetArray;
   }
 
   addSequentialTransition (from, symbol, toArray) {
@@ -75,6 +114,28 @@ export class StepAutomaton {
       if (!this.states.has(t)) throw new Error(`Unknown state '${t}'`);
     }
     this.gamma.push({ from, step, to: toArray });
+  }
+
+  removeSequentialTransition (from, symbol, to) {
+    const key = `${from}::${symbol}`;
+    if (this.delta.has(key)) {
+      this.delta.get(key).delete(to);
+      if (this.delta.get(key).size === 0) {
+        this.delta.delete(key);
+      }
+    }
+  }
+
+  removeStepTransition (from, step, to) {
+    // We find the rule matching the from state and the exact multiset
+    const ruleIdx = this.gamma.findIndex(g => g.from === from && multisetsEqual(g.step, step));
+    if (ruleIdx !== -1) {
+      const g = this.gamma[ruleIdx];
+      g.to = g.to.filter(t => t !== to);
+      if (g.to.length === 0) {
+        this.gamma.splice(ruleIdx, 1);
+      }
+    }
   }
 
   getStartStates () {
@@ -202,7 +263,10 @@ export class StepAutomaton {
     const sa = new StepAutomaton();
     sa.alphabet = obj.alphabet ?? [];
     for (const s of (obj.states ?? [])) {
-      sa.addState(s.id, s.isStart, s.isAccepting);
+      sa.addState(s.id, false, false); // Add all states first
+    }
+    for (const s of (obj.states ?? [])) {
+      sa.updateState(s.id, s.isStart, s.isAccepting);
     }
     for (const t of (obj.sequentialTransitions ?? [])) {
       sa.addSequentialTransition(t.from, t.symbol, Array.isArray(t.to) ? t.to : [t.to]);

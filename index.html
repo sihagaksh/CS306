@@ -22,6 +22,10 @@
         <div class="logo-sub">Wang 2026 · arXiv:2603.08043</div>
       </div>
     </div>
+    <div style="display:flex;gap:12px;margin-left:20px;">
+      <a href="index.html" class="badge badge-accept" style="text-decoration:none;">Step Automaton</a>
+      <a href="stm.html" class="badge badge-neutral" style="text-decoration:none;">Step Turing Machine</a>
+    </div>
     <div class="header-spacer"></div>
     <div class="acceptance-wrap">
       <span class="acceptance-label">Result</span>
@@ -66,28 +70,27 @@
         </div>
       </div>
 
-      <!-- JSON editor -->
-      <div class="section-label">JSON Definition</div>
-      <div class="editor-wrap">
-        <textarea id="json-editor" class="json-editor" spellcheck="false"
-          aria-label="Automaton JSON definition"></textarea>
-        <div class="editor-actions">
-          <button id="btn-load" class="btn btn-primary">⟳ Load Automaton</button>
-          <button id="btn-load-example" class="btn btn-sm">📄 Example</button>
-          <button id="btn-copy-json" class="btn btn-sm">⎘ Copy</button>
-          <button id="btn-download" class="btn btn-sm">↓ Save</button>
-        </div>
+      <!-- Alphabet UI -->
+      <div class="section-label">Alphabet</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;margin-top:8px;">
+        <input id="input-alphabet" type="text" class="modal-input" placeholder="comma separated (a,b,c)" style="flex:1;">
+        <button id="btn-update-alpha" class="btn btn-sm">Update</button>
       </div>
 
-      <!-- Quick-add via UI -->
-      <div class="section-label">Quick Add</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <!-- States UI -->
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>States</span>
         <button id="btn-add-state" class="btn btn-sm btn-gold">+ State</button>
-        <button id="btn-add-trans" class="btn btn-sm btn-gold">+ Transition</button>
+      </div>
+      <div id="states-list" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto;margin-top:8px;margin-bottom:12px;flex-shrink:0;">
+        <!-- State items will go here -->
       </div>
 
-      <!-- Transition table -->
-      <div class="section-label">Transitions</div>
+      <!-- Quick Add Transition -->
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Transitions</span>
+        <button id="btn-add-trans" class="btn btn-sm btn-gold">+ Trans</button>
+      </div>
       <div class="trans-table-wrap">
         <table>
           <thead>
@@ -96,6 +99,7 @@
               <th>Type</th>
               <th>Token</th>
               <th>To</th>
+              <th>Act</th>
             </tr>
           </thead>
           <tbody id="trans-table-body"></tbody>

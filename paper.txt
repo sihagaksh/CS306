@@ -1,0 +1,1506 @@
+arXiv:2603.08043v1 [cs.LO] 9 Mar 2026
+
+Step Automata
+— Yong Wang —
+
+Contents
+1 Introduction
+
+1
+
+2 Preliminaries
+
+2
+
+2.1
+
+Set and Language . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+2
+
+2.2
+
+Automata . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+3
+
+3 Series-Parallel Rational Language and Its Algebra
+
+5
+
+3.1
+
+Pomset and Step . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+5
+
+3.2
+
+Series-Parallel Rational Language . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+6
+
+3.3
+
+The Algebra Modulo Language Equivalence . . . . . . . . . . . . . . . . . . . . . . .
+
+7
+
+3.4
+
+Series-Parallel Rational Systems . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+9
+
+4 Step Automata
+
+10
+
+4.1
+
+Expressions to Automata . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+12
+
+4.2
+
+Automata to Expressions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+14
+
+5 Step Turing Machine
+
+15
+
+5.1
+
+Step Turing Machine . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+15
+
+5.2
+
+Church-Turing Thesis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+18
+
+i
+
+1
+
+Introduction
+
+For computation, there existed Turing machine [1] [2] and later-matured automata theory. For
+low-level parallel computation, there existed variants of Turing machine, such as two-tapes
+Turing machine [3] and multi-tapes Turing machine [4]. In the literature, the combination of
+computation and concurrency is still active, such the combination of automata and processes [5]
+[6] [7] [8] [9] [10] [11], and the introduction of concurrency into automata: the so-called pomset
+automata [12] [13] [14] [15] and branch automata [16] [17] [18] [19].
+But the linkage of Turing machine and concurrent automaton is still absent. In this paper,
+we propose the concepts of step automaton and step Turing machine (STM), which a natural
+extension to traditional automaton and classical Turing machine just allowing an automaton or
+Turing machine to execute a step of atomic actions (without partial orders pairwise).
+As a natural parallel computational model, in future, we believe that an STM can be used in
+two scenarios at least:
+1. It can be used to analyze the parallel complexity of a computation. Currently, the main tool
+of parallel complexity analysis tool is circuit complexity. Since a circuit can be modelled
+by an STM naturally, we believe that the parallel complexity results by circuits can be
+re-obtained by STMs. Maybe there exists further results, we do not know.
+2. The computability of neural networks, generally, recurrent neural networks (RNN) were
+thoroughly explored [20] based on diﬀerent kinds of weights and diﬀerent precisions. The
+emergency of transformers [21] provided parallelism to make large scale training possible.
+The analyses of computability of transformers should consider their parallelism nature [22]
+[23], besides its Turing completeness based inﬁnite precision [24]. The parallelism nature
+of a transformer and the parallelism nature of an STM should be matched, i.e., STMs
+provide a new tool to analyze the computability of transformers, and let them be future
+works.
+
+1
+
+2
+
+Preliminaries
+
+For self-satisfactory, in this section, we introduce the preliminaries on set and language in section 2.1 and automata in section 2.2.
+
+2.1
+
+Set and Language
+
+Deﬁnition 2.1 (Set). A set contains some objects, and let {−} denote the contents of a set.
+For instance, N = {1, 2, 3, ⋯}. Let a ∈ A denote that a is an element of the set A and a ∉ A
+denote that a is not an element of the set A. For all a ∈ A, if we can get a ∈ B, then we say
+that A is a subset of B denoted A ⊆ B. If A ⊆ B and B ⊆ A, then A = B. We can deﬁne a new
+set by use of predicates on the existing sets, such that {n ∈ N∣∃k ∈ N, n = 2k} for the set of even
+numbers. We can also specify a set to be the smallest set satisfy some inductive inference rules,
+for instance, we specify the set of even numbers A satisfying the following rules:
+n∈A
+n+2∈A
+
+0∈A
+
+Deﬁnition 2.2 (Set composition). The union of two sets A and B, is denoted by A ∪ B = {a∣a ∈
+A or a ∈ B}, and the intersection of A and B by A ∩ B = {a∣a ∈ A and a ∈ B}, the diﬀerence
+of A and B by A ∖ B = {a∣a ∈ A and a ∉ B}. The empty set ∅ contains nothing. The set of all
+subsets of a set A is called the powerset of A denoted 2A .
+Deﬁnition 2.3 (Tuple). A tuple is a ﬁnite and ordered list of objects and denoted ⟨−⟩. For sets
+A and B, the Cartesian product of A and B is denoted by A × B = {⟨a, b⟩∣a ∈ A, b ∈ B}. An
+is the n-fold Cartesian product of set A, for instance, A2 = A × A. Tuples can be ﬂattened as
+A × (B × C) = (A × B) × C = A × B × C for sets A, B and C.
+Deﬁnition 2.4 (Relation). A relation R between sets A and B is a subset of A × B, i.e.,
+R ⊆ A × B. We say that R is a relation on set A if R is a relation between A and itself, and,
+• R is reﬂexive if for all a ∈ A, aRa holds; it is irreﬂexive if for all a ∈ A, aRa does not hold.
+• R is symmetric if for all a, a′ ∈ A with aRa′ , then a′ Ra holds; it is antisymmetric if for
+all a, a′ ∈ A with aRa′ and a′ Ra, then a = a′ .
+• R is transitive if for all a, a′ , a′′ ∈ A with aRa′ and a′ Ra′′ , then aRa′′ holds.
+Deﬁnition 2.5 (Preorder, partial order, strict order). If a relation R is reﬂexive and transitive,
+we call that it is a preorder; When it is a preorder and antisymmetric, it is called a partial order,
+and a partially ordered set (poset) is a pair ⟨A, R⟩ with a set A and a partial order R on A;
+When it is irreﬂexive and transitive, it is called a strict order.
+Deﬁnition 2.6 (Equivalence). A relation R is called an equivalence, if it is reﬂexive, symmetric
+and transitive. For an equivalent relation R and a set A, [a]R = {a′ ∈ A∣aRa′ } is called the
+equivalence class of a ∈ A.
+Deﬁnition 2.7 (Relation composition). For sets A, B and C, and relations R ⊆ A × B and
+R′ ⊆ B ×C, the relational composition denoted R○R′ , is deﬁned as the smallest relation a(R○R′ )c
+2
+
+satisfying aRb and bR′ c with a ∈ A, b ∈ B and c ∈ C. For a relation R on set A, we denote R∗
+for the reﬂexive and transitive closure of R, which is the least reﬂexive and transitive relation
+on A that contains R.
+Deﬁnition 2.8 (Function). A function f ∶ A → B from sets A to B is a relation between A and
+B, i.e., for every a ∈ A, there exists one b = f (a) ∈ B, where A is called the domain of f and
+B the codomain of f . J−K is also used as a function with − a placeholder, i.e., JxK is the value
+of J−K for input x. A function f is a bijection if for every b ∈ B, there exists exactly one a ∈ A
+such that b = f (a). For functions f ∶ A → B and g ∶ B → C, the functional composition of f and
+g denoted g ○ f such that (g ○ f )(a) = g(f (a)) for a ∈ A.
+Deﬁnition 2.9 (Poset morphism). For posets ⟨A, ≤⟩ and ⟨A′ , ≤′ ⟩ and function f ∶ A → A′ , f is
+called a poset morphism if for a0 , a1 ∈ A with a0 ≤ a1 , then f (a0 ) ≤′ f (a1 ) holds.
+Deﬁnition 2.10 (Multiset). A multiset is a kind of set of objects which may be repetitive denoted
+{∣ − ∣}, such that {∣0, 1, 1∣} is signiﬁcantly distinguishable from {∣0, 1∣}.
+Deﬁnition 2.11 (Alphabet, word, language). An alphabet Σ is a (maybe inﬁnite) set of symbols.
+A word over some alphabet Σ is a ﬁnite sequence of symbols from Σ. Words can be concatenated
+horizontally and the horizontal concatenation operator is denoted by ⋅, for instance ab ⋅ c = abc.
+The empty word is denoted 1 with 1 ⋅ w = w = w ⋅ 1 for word w. For n ∈ N and a ∈ Σ, an is the
+n-fold concatenation of a with a0 = 1 and an+1 = a ⋅ an . Words can be concatenated vertically
+and the vertical concatenation operator is denoted by ∥, for instance a ∥ b ∥ c. 1 ∥ w = w = w ∥ 1
+for word w. For n ∈ N and a ∈ Σ, a⟨n⟩ is the n-fold vertical concatenation of a with a⟨0⟩ = 1 and
+a⟨n+1⟩ = a ∥ a⟨n⟩ . A language is a set of words, and the language of all words over an alphabet Σ
+∗
+is denoted Σ⟨∗⟩ .
+Deﬁnition 2.12 (Expressions). Expressions are builded by function symbols and constants over
+a ﬁxed alphabet inductively. For instance, the set of numerical expressions over some ﬁxed set
+of variables V are deﬁned as the smallest set T satisfying the following inference rules:
+n∈N
+n∈T
+
+v∈V
+v∈T
+
+x, y ∈ T
+x+y ∈ T
+
+x, y ∈ T
+x×y ∈ T
+
+x∈T
+−x ∈ T
+
+The above inference rules are equal to the following Backus-Naur Form (BNF) grammer.
+T ∋ x, y ∶∶= n ∈ N∣v ∈ V ∣x + y∣x × y∣ − x
+Deﬁnition 2.13 (Congruence, precongruence). A relation R on a set of expressions is a congruence if it is an equivalence compatible with the operators; and a relation R on a set of expressions
+is a precongruence if it is a preorder compatible with the operators.
+
+2.2
+
+Automata
+
+Deﬁnition 2.14 (Automaton). An automaton is a tuple A = (Q, F, δ) where Q is a ﬁnite set
+of states, F ⊆ Q is the set of ﬁnal states, and δ is the ﬁnite set of the transitions of A and
+δ ⊆ (Q ∖ F ) × Σ × Q.
+It is well-known that automata recognize rational languages.
+3
+
+Deﬁnition 2.15 (Transition relation). Let p, q ∈ Q. We deﬁne the transition relation Ð
+→⊆
+Q × Σ × Q on A as the smallest relation satisfying:
+1
+
+1. p Ð
+→ p for all p ∈ Q;
+A
+a
+
+2. p Ð
+→ q if and only if (p, a, q) ∈ δ.
+A
+
+4
+
+A
+
+3
+
+Series-Parallel Rational Language and Its Algebra
+
+In this section, we introduce series-parallel rational language and it algebra modulo language
+equivalence called Concurrent Kleene Algebra (CKA). We introduce the concepts of pomset
+and step in section 3.1. In section 3.2, we introduce series-parallel rational language, CKA in
+section 3.3 and series-parallel rational systems in section 3.2.
+
+3.1
+
+Pomset and Step
+
+Deﬁnition 3.1 (Labelled poset). A labelled poset is a tuple u = ⟨S, ≤, λ⟩, where S is the carrier
+set, ≤ is a partial order on S and λ is a labelling function λ ∶ S → Σ.
+For a labelled poset u, Su , ≤u and λu denote the carrier, the partial order and the labelling of u
+respectively. The set of labelled posets is denoted LP and the empty labelled poset is 1.
+Deﬁnition 3.2 (Labelled poset isomorphism). Let u = ⟨S1 , ≤1 , λ1 ⟩ and v = ⟨S2 , ≤2 , λ2 ⟩ be labelled
+posets. A labelled poset morphism h from u = ⟨S1 , ≤1 , λ1 ⟩ to v = ⟨S2 , ≤2 , λ2 ⟩ is a poset morphism
+from ⟨S1 , ≤1 ⟩ and ⟨S2 , ≤2 ⟩ with λ2 ○ h = λ1 . Moreover, h is a labelled poset isomorphism if it
+is a bijection with h−1 is a poset isomorphism from ⟨S2 , ≤2 , λ2 ⟩ to ⟨S1 , ≤1 , λ1 ⟩. We say that
+u = ⟨S1 , ≤1 , λ1 ⟩ is isomorphic to v = ⟨S2 , ≤2 , λ2 ⟩ denoted ⟨S1 , ≤1 , λ1 ⟩ ∼ ⟨S2 , ≤2 , λ2 ⟩, if there exists
+a poset isomorphism h between ⟨S1 , ≤1 , λ1 ⟩ and ⟨S2 , ≤2 , λ2 ⟩.
+It is easy to see that ∼ is an equivalence and can be used to abstract from the carriers.
+Deﬁnition 3.3 (Pomset and step). A partially ordered multiset, pomset, is a ∼-equivalence class
+of labelled posets. The ∼-equivalence class of u ∈ LP is denoted [u]; the set of pomsets is denoted
+Pom; the empty labelled poset is denoted 1 and the ∼-equivalence class of 1 is denoted by 1; the
+pomset containing exactly one action a ∈ Σ is called primitive. While the pomset containing
+actions which are pairwise without partial orders , i.e., ≤u = ∅, is called a step. Usually, we
+denote a pomset U ∈ Pom as {∣a1 , ⋯, an ∣} and a step as ⟨∣a1 , ⋯, an ∣⟩ for a1 , ⋯, an ∈ Σ and n ∈ N.
+Deﬁnition 3.4 (Pomset composition in parallel). Let U, V ∈ Pom with U = [u] and V = [v].
+We write U ∥ V for the parallel composition of U and V , which is the pomset represented by
+u ∥ v, where
+Su∥v = Su ∪ Sv
+
+≤u∥v =≤u ∪ ≤v
+
+⎧
+⎪
+⎪ λu
+λu∥v (x) = ⎨
+⎪
+⎪
+⎩ λv
+
+x ∈ Su
+x ∈ Sv
+
+Deﬁnition 3.5 (Pomsetc composition in sequence). Let U, V ∈ Pom with U = [u] and V = [v].
+We write U ⋅ V for the sequential composition of U and V , which is the pomset represented by
+u ⋅ v, where
+Su⋅v = Su ∪ Sv
+
+≤u⋅v =≤u ∪ ≤v
+
+⎧
+⎪
+⎪ λu
+λu⋅v (x) = ⎨
+⎪
+⎪
+⎩ λv
+
+x ∈ Su
+x ∈ Sv
+
+The following deﬁnitions and conclusions are coming from [25], we retype them.
+Deﬁnition 3.6 (Pomset types). Let U ∈ Pom, U is sequential (resp. parallel) if there exist
+non-empty pomsets U1 and U2 such that U = U1 ⋅ U2 (resp. U = U1 ∥ U2 ).
+5
+
+Deﬁnition 3.7 (Factorization). Let U ∈ Pom. (1) When U = U1 ⋅ ⋯ ⋅ Ui ⋅ ⋯ ⋅ Un with each Ui
+non-sequential and non-empty, the sequence U1 , ⋯, Ui , ⋯, Un is called a sequential factorization
+of U . (2) When U = U1 ∥ ⋯ ∥ Ui ∥ ⋯ ∥ Un with each Ui non-parallel and non-empty, the multiset
+{∣U1 , ⋯, Ui , ⋯, Un ∣} is called a parallel factorization of U .
+Lemma 3.8 (Factorization). Sequential and parallel factorizations exist uniquely.
+
+3.2
+
+Series-Parallel Rational Language
+
+Deﬁnition 3.9 (Series-parallel pomset). The set of series-parallel pomset, or sp-pomsets denoted
+SP, is the smallest set satisfying the following rules:
+
+1 ∈ SP
+
+a∈Σ
+a ∈ SP
+
+U, V ∈ SP
+U ⋅ V ∈ SP
+
+U, V ∈ SP
+U ∥ V ∈ SP
+
+Deﬁnition 3.10 (N-shape). Let U = [u] be a pomset. An N-shape in U is a quadruple
+u0 , u1 , u2 , u3 ∈ Su of distinct points such that u0 ≤u u1 , u2 ≤u u3 and u0 ≤u u3 and their exists no other relations among them. A pomset U is N-free if it has no N-shapes.
+Theorem 3.11 (N-shape). A pomset is series-parallel if and only if it is N-shape-free in Deﬁnition ??.
+Deﬁnition 3.12 (Pomset language). A pomset language is a set of pomsets. A pomset language
+made up of sp-pomsetcs is referred to as series-communication-parallel language, or sp-language
+for short.
+Deﬁnition 3.13 (Pomset language composition). Let L, K ⊆ Pom. Then we deﬁne the following
+compositions.
+L+K =L∪K
+
+L ⋅ K = {U ⋅ V ∶ U ∈ L, V ∈ K}
+
+L ∥ K = {U ∥ V ∶ U ∈ L, V ∈ K}
+
+L∗ = ⋃ Ln where L0 = {1} and Ln+1 = Ln ⋅ L
+n∈N
+
+L
+
+⟨∗⟩
+
+= ⋃ L⟨n⟩ where L⟨0⟩ = {1} and L⟨n+1⟩ = L⟨n⟩ ∥ L
+n∈N
+
+Deﬁnition 3.14 (Pomset language substitution). Let ∆ be an alphabet. A substitution is a
+function ζ ∶ Σ → 2Pom(∆) and lift to ζ ∶ Pom(∆) → 2Pom(∆) :
+ζ(1) = {1}
+
+ζ(U ⋅ V ) = ζ(U ) ⋅ ζ(V )
+
+ζ(U ∥ V ) = ζ(U ) ∥ ζ(V )
+
+We deﬁne the syntax and language semantics of the series-parallel rational (spr-) expressions.
+Deﬁnition 3.15 (Syntax of spr-expressions). We deﬁne the set of spr-expressions TSP R as
+follows.
+TSP R ∋ x, y ∶∶= 0∣1∣a, b ∈ Σ∣x + y∣x ⋅ y∣x∗ ∣x ∥ y∣x⟨∗⟩
+
+6
+
+J0KSP R = ∅ JaKSP R = {a}
+J1KSP R = {1}
+
+Jx ⋅ yKSP R = JxKSP R ⋅ JyKSP R
+
+Jx + yKSP R = JxKSP R + JyKSP R
+
+Jx ∥ yKSP R = JxKSP R ∥ JyKSP R
+
+Jx∗ KSP R = JxK∗SP R
+⟨∗⟩
+
+Jx⟨∗⟩ KSP R = JxKSP R
+
+Table 1: Language semantics of spr-expressions
+In the deﬁnition of spr-expressions, the atomic actions include actions in a, b ∈ Σ, the constant 0
+denoted inaction without any behaviour, the constant 1 denoted empty action which terminates
+immediately and successfully. The operator + is the alternative composition, i.e., the program
+x + y either executes x or y alternatively. The operator ⋅ is the sequential composition, i.e., the
+program x ⋅ y ﬁrstly executes x followed y. The Kleene star x∗ can execute x for some number of
+times sequentially (maybe zero). The operator ∥ is the parallel composition, i.e., the program
+x ∥ y executes x and y in parallel. The parallel star x⟨∗⟩ can execute x for some number of times
+in parallel (maybe zero).
+Deﬁnition 3.16 (Language semantics of spr-expressions). We deﬁne the interpretation of sprexpressions J−KSP R ∶ TSP R → 2SCP inductively as Table 1 shows.
+
+3.3
+
+The Algebra Modulo Language Equivalence
+
+We deﬁne a concurrent Kleene algebra (CKA) as a tuple (Σ, +, ⋅,∗ , ∥,⟨∗⟩ , 0, 1), where Σ is an
+alphabet, ∗ and ⟨∗⟩ are unary, +, ⋅ and ∥ are binary operators, and 0 and 1 are constants, which
+satisﬁes the axioms in Table 2 for all x, y, z, h ∈ TSP R , where x ≦ y means x + y = y.
+
+Since language equivalence is a congruence w.r.t. the operators of CKA, we can only check the
+soundness of each axiom in Table 2 according to the deﬁnition of semantics of spr-expressions.
+Then we can get the following soundness and completeness theorem [26] [27] [25].
+Theorem 3.17 (Soundness and completeness of CKA). For all x, y ∈ TSP R , x = y if and only
+if JxKSP R = JyKSP R .
+Theorem 3.18. Let x, y ∈ TSP R . It is decidable whether JxKSP R = JyKSP R .
+Deﬁnition 3.19. We deﬁne FSP R as smallest subset of TSP R satisfying the following rules:
+
+1 ∈ FSP R
+
+x ∈ FSP R y ∈ TSP R
+x + y ∈ FSP R y + x ∈ FSP R
+
+x ∈ FSP R y ∈ FSP R
+x ⋅ y ∈ FSP R x ∥ y ∈ FSP R
+
+7
+
+x ∈ TSP R
+x⟨∗⟩ ∈ FSP R
+
+x∗ ∈ FSP R
+
+No.
+A1
+A2
+A3
+A4
+A5
+A6
+A7
+A8
+A9
+A10
+A11
+P1
+P2
+P3
+P4
+P5
+P6
+P7
+P8
+P9
+A12
+A13
+A14
+A15
+P 10
+P 11
+P 12
+P 13
+
+Axiom
+x+y =y+z
+x + (y + z) = (x + y) + z
+x+x=x
+(x + y) ⋅ z = x ⋅ z + y ⋅ z
+x ⋅ (y + z) = x ⋅ y + x ⋅ z
+x ⋅ (y ⋅ z) = (x ⋅ y) ⋅ z
+x+0=x
+0⋅x=0
+x⋅0=0
+x⋅1=x
+1⋅x=x
+x∥y=y∥x
+x ∥ (y ∥ z) = (x ∥ y) ∥ z
+(x + y) ∥ z = x ∥ z + y ∥ z
+x ∥ (y + z) = x ∥ y + x ∥ z
+(x ∥ y) ⋅ (z ∥ h) ≦ (x ⋅ z) ∥ (y ⋅ h)
+x∥0=0
+0∥x=0
+x∥1=x
+1∥x=x
+1 + x ⋅ x∗ = x∗
+1 + x∗ ⋅ x = x∗
+x + y ⋅ z ≦ z ⇒ y∗ ⋅ x ≦ z
+x + y ⋅ z ≦ y ⇒ x ⋅ z∗ ≦ y
+1 + x ∥ x⟨∗⟩ = x⟨∗⟩
+1 + x⟨∗⟩ ∥ x = x⟨∗⟩
+x + y ∥ z ≦ z ⇒ y ⟨∗⟩ ∥ x ≦ z
+x + y ∥ z ≦ y ⇒ x ∥ z ⟨∗⟩ ≦ y
+Table 2: Axioms of CKA modulo language equivalence
+
+8
+
+3.4
+
+Series-Parallel Rational Systems
+
+Deﬁnition 3.20 (Series-parallel rational system modulo language equivalence). Let Q be a ﬁnite
+set. A series-parallel rational system modulo language equivalence on Q, or called spr-system
+modulo language equivalence, is a pair S = ⟨M, b⟩, where M ∶ Q2 → TSP R and b ∶ Q → TSP R .
+Let = be an CKA language equivalence on TSP R (∆) with Σ ⊆ ∆. We call s ∶ Q → TSP R (∆) a
+=-solution to S if for q ∈ Q:
+b(q) + ∑ M (q, q ′ ) ⋅ s(q ′ ) ≦ s(q)
+q ′ ∈Q
+
+Lastly, s is the least =-solution, if for every such solution s′ and every q ∈ Q, we have s(q) ≦ s′ (q).
+Theorem 3.21. Let S = ⟨M, b⟩ be an spr-system on Q modulo language equivalence. We can
+construct an s ∶ Q → TSP R that, for any CKA equivalence = on TSP R (∆) with Σ ⊆ ∆ and any
+x ∈ TSP R , the Q-vector s ∶ Q → TSP R is the least =-solution to S; we call such an s the least
+solution to S.
+
+9
+
+a
+
+q0
+
+⟨∣b, c∣⟩
+
+q1
+
+d
+
+q2
+
+q3
+
+Figure 1: SA accepting a ⋅ (b ∥ c) ⋅ d.
+
+4
+
+Step Automata
+
+In this section, we introduce the so-called step automata which exactly accepts series-parallel
+rational (spr) language. We introduce the process from expressions to SAs in section 4.1 and
+that from SAs to expressions in section 4.2.
+Deﬁnition 4.1 (Step automaton). A step automaton (SA) is a tuple A = (Q, F, δ, γ) where:
+1. Q is a ﬁnite set of states.
+2. F ⊆ Q is the set of accepting states.
+3. δ ∶ (Q∖F )×Σ → 2Q is the sequential transition function which is the transition of traditional
+Kleene automata.
+4. γ ∶ (Q ∖ F ) × U → 2Q is the step transition function where U ∈ SCP(Σ) and SCP(Σ) is the
+series-parallel step of Σ, which is a step of actions.
+The SA accepting a ⋅ (b ∥ c) ⋅ d is illustrated in Figure 1.
+Deﬁnition 4.2 (Run relation). Let SCP(Σ) be the series-parallel step of Σ, a ∈ Σ, q, q ′ ∈ Q and
+U ⊆ SCP(Σ). We deﬁne the run relation Ð
+→⊆ Q × SCP(Σ) × Q on a SA A as the smallest relation
+A
+
+satisfying:
+1
+
+1. q Ð
+→ q for all q ∈ Q.
+A
+a
+
+2. q Ð
+→ q ′ if and only if q ′ ∈ δ(q, a).
+A
+U
+
+3. q Ð
+→ q ′ if and only if q ′ ∈ γ(q, U ).
+A
+1
+
+a
+
+U
+
+A
+
+A
+
+A
+
+Each q Ð
+→ q, q Ð
+→ q ′ , and q Ð
+→ q ′ is called a unit run.
+Deﬁnition 4.3 (Paths). Let A = (Q, F, δ, γ) be an SA. We generalize the run relation → to
+w
+paths Ð
+↠, for w ∈ SCP(Σ)∗ and qi , qj ∈ Q, then qi Ð
+↠ qj denotes a path from qi to qj with label
+A
+
+w, which can be derived as follows:
+1
+
+1. For all q ∈ Q, it holds that q Ð
+↠ q.
+A
+
+U
+
+w
+
+Uw
+
+A
+
+A
+
+A
+
+2. For all qi , qj , qk ∈ Q, if qi Ð
+→ qj and qj Ð
+↠ qk , then qi Ð
+Ð
+↠ qk .
+
+10
+
+Deﬁnition 4.4 (Language of SA). The SA A = (Q, A, δ, γ) accepts the language by q ∈ Q, is the
+w
+set LA (q) = {w ∈ SCP(Σ)∗ ∶ q Ð
+↠ q ′ ∈ F }.
+A
+
+It has already been proven that the so-called well-nested pomset automaton [25] just exactly
+accepts series-parallel rational (spr) language. In the following, we extend the related concepts
+and conclusions from [25] and prove that well-nested SA exactly accepts series-parallel rational
+(spr) languages.
+Deﬁnition 4.5 (Support relation). The support relation ⪯ of A is the smallest preorder on Q
+and for q ∈ Q:
+a∈Σ
+
+q ′ ∈ δ(q, a)
+q ′ ⪯A q
+
+U ∈ SCP(Σ) q ′ ∈ γ(q, U )
+q ′ ⪯A q
+We call the strict support relation ≺A if q ′ ⪯A q and q ⪯̸A q ′ then q ′ ≺A q holds.
+Deﬁnition 4.6 (Support). Q′ ⊆ Q is support-closed if for all q ∈ Q′ with q ′ ⪯A q then q ′ ∈ Q′ .
+The support of q ∈ Q denoted πA (q) is the smallest support-closed set containing q.
+Deﬁnition 4.7 (Bounded). If πA (q) is ﬁnite for all q ∈ Q in A, then A is called bounded.
+Parallel star allows an unbounded number of events to occur in parallel, we need the following
+concepts.
+Deﬁnition 4.8 (Pomset width). The width of a ﬁnite pomset U = [u] ∈ Pom is the size of
+maximum of the largest ≤u -antichain.
+Deﬁnition 4.9 (Pomset depth). The depth of U ∈ SCP denoted d(U ) is deﬁned inductively as
+follows:
+1. d(U ) = 0 if U is empty or primitive.
+2. d(U ) = 1 + max1≤i≤n d(Ui ) if U is sequential with sequential factorization U1 , ⋯, Un .
+3. d(U ) = 1 + max1≤i≤n d(Ui ) if U is parallel with parallel factorization {∣U1 , ⋯, Un ∣}.
+Deﬁnition 4.10 (Recursive states). Let A = (Q, F, δ, γ) be a SA, q ∈ Q is recursive if:
+1. For all a ∈ Σ, q ′ ∈ δ(q, a), then q ′ ≺A q.
+2. For all U ∈ SCP(Σ), q ′ ∈ γ(q, U ), then q ′ ≺A q.
+Deﬁnition 4.11 (Well-nestedness). Let A = (Q, F, δ, γ) be a SA, A is well-nested if every state
+is recursive.
+Lemma 4.12. Let SAs A = (Q, F, δ, γ) and A[Q′ ] = (Q′ , F ∩ Q′ , δ′ , γ ′ ), if Q′ is support-closed
+and A is well-nested, then A[Q′ ] is well-nested.
+
+11
+
+4.1
+
+Expressions to Automata
+
+Given an spr-expression x, we show that how to obtain a well-nested and ﬁnite SA with some
+state accepting JxKSP R . Similarly to the process of pomset automaton accepting spr-expression,
+we ﬁrstly construct the so-called series-parallel rational syntactic SA.
+Deﬁnition 4.13 (Series-parallel rational syntactic step automaton). Let x ∈ TSP R and S ⊆ TSP R :
+(1)x⋆S = S, if x ∈ FSP R ; (2) x⋆S = ∅, otherwise. We deﬁne the series-parallel rational syntactic
+SA as ASP R = (TSP R , FSP R , δSP R , γSP R ), where δSP R ∶ TSP R × Σ → 2TSP R is deﬁned inductively
+as follows.
+δSP R (0, a) = ∅
+
+δSP R (1, a) = ∅
+
+δSP R (x + y, a) = δSP R (x, a) ∪ δSP R (y, a)
+δSP R (x∗ , a) = δSP R (x, a) # x∗
+
+δSP R (b, a) = {1 ∶ a = b}
+
+δSP R (x ⋅ y, a) = δSP R (x, a) # y ∪ x ⋆ δSP R (y, a)
+δSP R (x⟨∗⟩ , a) = ∅
+
+δSP R (x ∥ y, a) = ∅
+
+γSP R ∶ TSP R × U → 2TSP R is deﬁned inductively as follows.
+γSP R (0, U ) = ∅
+
+γSP R (1, U ) = ∅
+
+γSP R (x + y, U ) = γSP R (x, U ) ∪ γSP R (y, U )
+γSP R (x∗ , U ) = γSP R (x, U ) # x∗
+
+γSP R (U, V ) = {1 ∶ U ∼ V }
+
+γSP R (x ⋅ y, U ) = γSP R (x, U ) # y ∪ x ⋆ γSP R (y, U )
+
+γSP R (x⟨∗⟩ , U ) = {1 ∶ U = ⟨∣x, x⟨∗⟩ ∣⟩} ∪ {1} # γSCP R (x⟨∗⟩ , U )
+
+γSP R (x ∥ y, U ) = {1 ∶ U = ⟨∣x, y∣⟩} ∪ {U } # γSCR (x′ ∥ y ′ , U ′ ) with x ∥ y = U ⋅ (x′ ∥ y ′ )
+Lemma 4.14. Let x1 , x2 ∈ TSP R and w ∈ SCP(Σ)∗ . The following two conclusions are equivalent:
+w
+
+ÐÐ↠ y.
+1. There exists a y ∈ FSP R such that x1 + x2 ÐÐ
+ASP R
+
+w
+
+w
+
+ASP R
+
+ASP R
+
+Ð↠ y or x2 ÐÐ
+Ð
+Ð↠ y.
+2. There exists a y ∈ FSP R such that x1 ÐÐÐ
+Lemma 4.15. Let x1 , x2 ∈ TSP R , w ∈ SCP(Σ)∗ and ℓ ∈ N. The following two conclusions are
+equivalent:
+w
+
+1. There exists a y ∈ FSP R such that x1 ⋅ x2 ÐÐ
+Ð
+Ð↠ y of length ℓ.
+ASP R
+
+w1
+
+w2
+
+ASP R
+
+ASP R
+
+2. w = w1 ⋅ w2 , then there exist y1 , y2 ∈ FSP R such that x1 ÐÐ
+ÐÐ↠ y1 or x2 ÐÐ
+Ð
+Ð↠ y2 of length
+at most ℓ.
+Lemma 4.16. Let x1 , x2 ∈ TSP R , w ∈ SCP(Σ)∗ . The following two conclusions are equivalent:
+w
+
+1. There exists a y ∈ FSP R such that x1 ∥ x2 ÐÐ
+Ð
+Ð↠ y.
+ASP R
+
+w1
+
+w2
+
+ASP R
+
+ASP R
+
+2. w = w1 ∥ w2 , then there exist y1 , y2 ∈ FSP R such that x1 ÐÐ
+Ð
+Ð↠ y1 or x2 ÐÐ
+Ð
+Ð↠ y2 .
+Lemma 4.17. Let x ∈ TSP R , w ∈ SCP(Σ)∗ . The following two conclusions are equivalent:
+12
+
+w
+
+1. There exists a y ∈ FSP R such that x∗ ÐÐ
+ÐÐ↠ y.
+ASP R
+
+wi
+
+2. w = w1 ⋯wn , then there exist yi ∈ FSP R such that x ÐÐ
+ÐÐ↠ yi for 1 ≤ i ≤ n.
+ASP R
+
+Lemma 4.18. Let x ∈ TSP R , w ∈ SCP(Σ)∗ . The following two conclusions are equivalent:
+w
+
+1. There exists a y ∈ FSP R such that x⟨∗⟩ ÐÐ
+ÐÐ↠ y.
+ASP R
+
+wi
+
+2. w = w1 ∥ ⋯ ∥ wn , then there exist yi ∈ FSP R such that x ÐÐ
+Ð
+Ð↠ yi for 1 ≤ i ≤ n.
+ASP R
+
+Lemma 4.19. Let x, y ∈ TSP R , then the following hold:
+1. LSP R (x + y) = LSP R (x) + LSP R (y).
+2. LSP R (x ⋅ y) = LSP R (x) ⋅ LSP R (y).
+3. LSP R (x∗ ) = LSP R (x)∗ .
+4. LSP R (x⟨∗⟩ ) = LSP R (x)⟨∗⟩ .
+5. LSP R (x ∥ y) = LSP R (x) ∥ LSP R (y).
+Lemma 4.20. For all x ∈ TSP R , it holds that LSP R (x) = JxKSP R .
+Deﬁnition 4.21 (∥-depth). The ∥-depth of x ∈ TSP R denoted d∥ (x) is deﬁned inductively on
+the structure of x as follows.
+d∥ (0) = 0
+
+d∥ (1) = 0
+
+d∥ (x ⋅ y) = max(d∥ (x), d∥ (y))
+
+d∥ (a) = 0
+
+d∥ (U ) = 0
+
+d∥ (x + y) = max(d∥ (x), d∥ (y))
+
+d∥ (x ∥ y) = max(d∥ (x), d∥ (y)) + 1
+
+d∥ (x∗ ) = d∥ (x)
+
+d∥ (x⟨∗⟩ ) = d∥ (x)
+
+Deﬁnition 4.22 (⟨∗⟩-depth). We deﬁne the ⟨∗⟩-depth of x ∈ TSP R denoted d⟨∗⟩ (x) is deﬁned
+inductively on the structure of x as follows.
+d⟨∗⟩ (0) = 0
+
+d⟨∗⟩ (1) = 0
+
+d⟨∗⟩ (x ⋅ y) = max(d⟨∗⟩ (x), d⟨∗⟩ (y))
+
+d⟨∗⟩ (a) = 0
+
+d⟨∗⟩ (U ) = 0
+
+d⟨∗⟩ (x + y) = max(d⟨∗⟩ (x), d⟨∗⟩ (y))
+
+d⟨∗⟩ (x ∥ y) = max(d⟨∗⟩ (x), d⟨∗⟩ (y))
+
+d⟨∗⟩ (x∗ ) = d⟨∗⟩ (x)
+
+d⟨∗⟩ (x⟨∗⟩ ) = d⟨∗⟩ (x) + 1
+
+Lemma 4.23. Let x, y ∈ TSP R , if x ⪯SP R y, then d∥ (x) ≤ d∥ (y) and d⟨∗⟩ (x) ≤ d⟨∗⟩ (y).
+Lemma 4.24. Let x, y ∈ TSP R , if x ⪯SP R y ⟨∗⟩ and d⟨∗⟩ (x) = d⟨∗⟩ (y ⟨∗⟩ ), then x = y ⟨∗⟩ .
+Lemma 4.25. Every x ∈ TSP R is recursive in ASP R , and the syntactic SA is well-nested.
+
+13
+
+Deﬁnition 4.26. Let x1 , x2 ∈ TSP R , R ∶ TSP R → 2TSP R is deﬁned inductively as follows:
+R(0) = {0}
+
+R(1) = {1}
+
+R(x1 + x2 ) = R(x1 ) ∪ R(x2 )
+R(x∗1 ) = R(x1 )#x∗1 ∪ R(x1 )∪{x∗1 }
+
+R(a) = {a, 1}
+
+R(U ) = {U, 1}
+
+R(x1 ⋅ x2 ) = R(x1 ) # x2 ∪ R(x1 ) ∪ R(x2 )
+
+⟨∗⟩
+
+⟨∗⟩
+
+R(x1 ) = R(x1 )∪{x1 , 1}
+
+R(x1 ∥ x2 ) = R(x1 )∪R(x2 )∪{x1 ∥ x2 , 1}
+
+Lemma 4.27. For every x ∈ TSP R , they hold that:
+1. x ∈ R(x).
+2. R(x) is support-closed.
+3. The syntactic SA is bounded.
+Theorem 4.28 (Expressions to automata). For every x ∈ TSP R , we can obtain a well-nested
+and ﬁnite SA A with a state q such that LA (q) = JxKSP R .
+
+4.2
+
+Automata to Expressions
+
+In this section, we show that the language accepted by a state in any well-nested and ﬁnite
+automaton can be implemented by a series-parallel rational expression.
+Deﬁnition 4.29 (Solution of a SA). Let A = (Q, F, δ, γ) be a SA, and let = be an CKA language
+congruence on TSP R (∆) with Σ ⊆ ∆. We say that s ∶ Q → TSP R (∆) is an =-solution to A, if for
+every q ∈ Q:
+[q ∈ FSP R ] + ∑q′ ∈δ(q,a) a ⋅ s(q ′ ) + ∑q′ ∈γ(q,U ) U ⋅ s(q ′ ) ≦ s(q)
+Also, s is a least =-solution to A if for every =-solution s′ it holds that s(q) ≦ s′ (q) for all q ∈ Q.
+We call s ∶ Q → TSP R the least solution to A if it is the least =-solution for any CKA language
+congruence =.
+Lemma 4.30. Let A = (Q, F, δ, γ) be a step automaton. If s ∶ Q → TSP R is the least solution to
+A, then it holds that LA (q) = Js(q)KSP R for q ∈ Q.
+Lemma 4.31. Let A be a well-nested and ﬁnite SA, then we can construct the least solution to
+A.
+Theorem 4.32 (Automata to expressions). If A = (Q, F, δ, γ) is a well-nested and ﬁnite SA,
+then we can construct for every q ∈ Q a series-parallel rational expression x ∈ TSP R such that
+LA (q) = JxKSP R .
+Corollary 4.33 (Kleene theorem for series-parallel rational language). Let L ⊆ SCP, then L is
+series-parallel rational if and only if it is accepted by a ﬁnite and well-nested step automaton.
+
+14
+
+5
+
+Step Turing Machine
+
+In this section, we introduce step Turing machine which is a step automaton equipped with a
+kind of inﬁnite memories called planar step tape. We introduce the deﬁnition of a step Turing
+machine in section 5.1 and its computability in section 5.2.
+
+5.1
+
+Step Turing Machine
+
+Firstly, we give the deﬁnition of step Turing machine.
+
+1
+
+Step Automaton
+
+1
+
+1
+
+1
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+1
+
+1
+
+0
+
+1
+
+1
+
+0
+
+1
+
+1
+
+0
+
+0
+
+0
+
+0
+
+1
+
+1
+
+0
+1
+
+0
+
+Figure 2: Step Turing machine
+Deﬁnition 5.1 (Step Turing machine). A step Turing machine (STM) is deﬁned as an octuple
+M = (Q, q0 , F, Σ, Γ, δ, γ, η) where
+• Q is a ﬁnite set of control states.
+• q0 ∈ Q is the initial state.
+• F ⊆ Q is the set of ﬁnal states.
+• Σ is a ﬁnite alphabet including special actions 0, 1.
+• Γ is the set of tape symbols consisting of 0, 1 and the blank symbol ◻.
+
+15
+
+⟨∗⟩∗
+
+• δ ∶ (Q ∖ F ) × 1 × Γ → Q × Γℓr × (D = {R}) is a ﬁnite set of input reading transitions, where
+⟨∗⟩∗
+
+D = {R} is the read head’s moving direction: only right. For (qi , 1, Γ) → (qj , Γℓr , R), we
+⟨∗⟩∗
+
+1,Γ,Γℓr ,R
+
+write it as qi ÐÐÐÐÐÐ→ qj , where qi , qj ∈ Q, ℓ is the current location of read/wirte head of
+the planar step tape and r is the r-th cell from top to bottom. It means that the STM is in
+state qi and reading symbol Γ from the input tape, will execute an empty action 1, write it
+into ℓr-th cell of the planar step tape, move one step right on the input tape, and therefore
+evolve into state qj .
+⟨∗⟩∗
+
+• γ ∶ (Q ∖ F )× 1× Γℓr
+
+→ Q × Γ × (D = {R}) is a ﬁnite set of output writing transitions, where
+⟨∗⟩∗
+
+D = {R} is the write head’s moving direction: only right. For (qi , 1, Γℓr ) → (qj , Γ, R), we
+⟨∗⟩∗
+
+1,Γℓr ,Γ,R
+
+write it as qi ÐÐÐÐÐÐ→ qj , where qi , qj ∈ Q, ℓ is the current location of read/wirte head of
+the planar step tape and r is the r-th cell from top to bottom. It means that the STM is in
+⟨∗⟩∗
+state qi and reading the symbol Γℓr from ℓr-th cell of the planar step tape, writing it to
+the output tape, will execute an empty action 1, move one step right on the output tape,
+and therefore evolve into state qj .
+• η ∶ (Q∖F )×U ×(Γ∪{ǫ})⟨k⟩ → Q×(Γ∪{ǫ})⟨k⟩ ×(D = {L, R}) is a ﬁnite set of step transitions,
+where U ∈ SCP(Σ) and SCP(Σ) is the series-parallel step of Σ, k ∈ N, D = {L, R} is the
+read/write heads’ moving direction: left or right, and if ǫ is read, it means that we are
+looking at an empty part of the tape; if ǫ is written, then a symbol on the tape will be erased.
+U,(Γ∪{ǫ})⟨k⟩ ,(Γ∪{ǫ})⟨k⟩ ,D
+
+For (qi , U, (Γ ∪ {ǫ})⟨k⟩ ) → (qj , (Γ ∪ {ǫ})⟨k⟩ , D), we write it as qi ÐÐÐÐÐÐÐÐÐÐÐÐÐÐ→ qj ,
+where qi , qj ∈ Q. It means that the STM is in state qi and reading symbols (Γ ∪ {ǫ})⟨k⟩
+on the planar tape in parallel, will execute a step of actions U , change the symbols on the
+planar tape to new symbols (Γ∪{ǫ})⟨k⟩ , move one step left if D = L and right if D = R, and
+therefore evolve into state qj . Note that, when U = 1, the current contents of the planar
+step tape remain unchanged, and then the heads move left or right.
+As ﬁg. 2 illustrates, an STM has a step automaton providing ﬁnite state control, and a planar
+tape within which exists ﬁnite classical tapes and each classical tape is with a read/write head
+and has inﬁnite cells. Each cell may contain a tape symbol either being 0, or 1, or ◻. The
+vertical dimension of the planar tape has an upper bound and a lower bound. The ﬁrst classical
+tape is the read-only input tape and the second classical tape is the write-only output tape. The
+whole planar step tape move left/right, and read/write contents from/into the cells within a step
+in parallel.
+The STM is oﬀ-line, i.e., input to an STM is written on the input tape with an element of {0, 1}∗
+and the input tape head is on the left most nonblank cell. The output of an STM is the contents
+of the output tape when the STM halts and ensures that it is an element of {0, 1}∗ .
+The conﬁgurations of an STM are determined by the contents of its three kinds of tapes and
+the locations of the corresponding read/write heads.
+Deﬁnition 5.2 (Conﬁgurations of an STM). The current conﬁguration of an STM consists of
+the contents and the current location of read head of the input tape, the contents and the current
+location of write head of the output tape, and the contents and the current location of read/write
+heads of the planar step tape. We use a bar over a symbol of the contents to denote the current
+location of the tape head, for example, ◻10̄1◻ is a conﬁguration of a classical Turing machine.
+16
+
+¯ 101◻, ◻1̄01◻,
+• For the input tape with input contents 101, the possible conﬁgurations are ◻
+¯.
+◻10̄1◻, ◻101̄◻ and ◻101◻
+¯ is the only possible conﬁguration.
+• For the output tape with output contents 101, ◻101◻
+• For the planar step tape with intermediate contents:
+⎡ 0 1 0 ⎤
+⎢
+⎥
+⎢
+⎥
+⎢ 1 1 0 ⎥
+⎢
+⎥
+⎢ 1 0 1 ⎥
+⎢
+⎥
+⎢
+⎥
+⎢ 0
+0 ⎥
+⎢
+⎥
+⎢
+1 ⎥
+⎣
+⎦
+the possible conﬁgurations are:
+⎡ ◻
+⎢ ¯
+⎢ ¯
+⎢ ◻
+⎢
+⎢ ◻
+⎢ ¯
+⎢ ◻
+⎢ ¯
+⎢
+⎢ ◻
+⎣ ¯
+
+0 1
+1 1
+1 0
+0
+
+0
+0
+1
+0
+1
+
+⎡
+◻ ⎤
+⎥⎢ ◻
+⎥⎢
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎢
+◻ ⎥
+⎥⎢ ◻
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎥⎢
+⎢
+◻ ⎥
+⎦⎣ ◻
+
+0̄ 1
+1̄ 1
+1̄ 0
+0̄
+
+0
+0
+1
+0
+1
+
+⎡
+◻ ⎤
+⎥⎢ ◻
+⎥⎢
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎢
+◻ ⎥
+⎥⎢ ◻
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎥⎢
+⎢
+◻ ⎥
+⎦⎣ ◻
+
+0 1̄
+1 1̄
+1 0̄
+0
+
+0
+0
+1
+0
+1
+
+⎡
+◻ ⎤
+⎥⎢ ◻
+⎥⎢
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎢
+◻ ⎥
+⎥⎢ ◻
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎥⎢
+⎢
+◻ ⎥
+⎦⎣ ◻
+
+0 1
+1 1
+1 0
+0
+
+⎡
+◻ ⎤
+⎥⎢ ◻
+⎥⎢
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎢
+◻ ⎥
+⎥⎢ ◻
+⎥
+◻ ⎥⎢
+⎢ ◻
+⎥⎢
+⎢
+◻ ⎥
+⎦⎣ ◻
+
+0̄
+0̄
+1̄
+0̄
+1̄
+
+0
+1
+1
+0
+
+1 0
+1 0
+0 1
+0
+1
+
+¯ ⎤
+◻
+⎥
+⎥
+¯
+◻ ⎥
+⎥
+¯ ⎥
+◻
+⎥
+¯ ⎥
+◻
+⎥
+⎥
+¯ ⎥
+◻
+⎦
+
+Deﬁnition 5.3 (States of an STM). Let M = (Q, q0 , F, Σ, Γ, δ, γ, η) be an STM. The set of states
+¯ )∣q ∈ Q, ◻
+is determined by the ﬁnite control states and the conﬁgurations, i.e., {(q, ◻
+¯ )∣q ∈ Q, ◻
+is the beginning of the input tape} ∪ {(q, ◻x◻,¯)∣q ∈ Q, x ∈ Γ∗ is the input} ∪ {(q, ◻
+∗
+¯ )∣q ∈ Q, x ∈ Γ is the output} ∪ {(q, ◻⟨∗⟩ )∣q ∈ Q, ◻⟨∗⟩
+is the beginning of the output tape} ∪ {(q, ◻x◻
+∗
+is the beginning of the planar step tape} ∪ {(q, ◻⟨∗⟩ x◻⟨∗⟩ ,¯)∣q ∈ Q, x ∈ Γ⟨∗⟩ }, where ¯ denotes the
+location of read/write head, on one of the elements of ◻x◻ or ◻⟨∗⟩ x◻⟨∗⟩ .
+¯, ◻
+¯ , ◻⟨∗⟩ ) ∈ F , then q ∈ F .
+¯, ◻
+¯ , ◻⟨∗⟩ ), and if (q, ◻
+The initial state is (q0 , ◻
+Deﬁnition 5.4 (Transition system of an STM). The transition system of an STM includes three
+parts: the one of reading inputs, the one of writing outputs and the one of intermediate steps.
+• Transition system of reading inputs:
+⟨∗⟩∗
+
+1,d,Γ
+
+∗
+1
+ℓr
+¯ y◻) Ð
+(qi , ◻xdf
+→ (qj , ◻xdf¯y◻, ◻⟨∗⟩ Γ⟨∗⟩ ◻⟨∗⟩ ), if and only if qi ÐÐÐÐÐÐÐ→ qj , where d, f ∈
+∗
+⟨∗⟩
+Γ, x, y ∈ Γ∗ , Γℓr is the ℓr-th cell of the planar step tape.
+
+=d,R
+
+• Transition system of writing outputs:
+⟨∗⟩ ⟨∗⟩∗
+
+¯, ◻
+(qi , 1, ◻x◻
+
+Γ
+
+⟨∗⟩
+
+◻
+
+⟨∗⟩∗
+
+⟨∗⟩∗
+
+1,Γℓr ,Γℓr ,R
+⟨∗⟩∗
+¯ ), if and only if qi ÐÐÐÐÐÐ
+ÐÐ→ qj , where x ∈ Γ∗ ,
+)Ð
+→ (qj , ◻xΓℓr ◻
+1
+
+⟨∗⟩∗
+Γℓr is the ℓr-th cell of the planar step tape.
+
+• Transition system of the intermediate steps:
+U,d,e,R
+∗
+U
+¯ ⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ xd◻
+→ (qj , ◻⟨∗⟩ xe◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d, e ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+U,d,e,R
+U
+¯ y◻⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ xdf
+→ (qj , ◻⟨∗⟩ xef¯y◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d, e, f ∈ Γ⟨k⟩ , x, y ∈
+∗
+Γ⟨∗⟩ .
+U,d,e,L
+∗
+U
+¯ ⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ dx◻
+→ (qj , ◻⟨∗⟩ ex◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d, e ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+
+17
+
+U,d,e,L
+U
+(qi , ◻⟨∗⟩ xf d̄y◻⟨∗⟩ ) Ð
+→ (qj , ◻⟨∗⟩ xf¯ey◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d, e, f ∈ Γ⟨k⟩ , x, y ∈
+∗
+Γ⟨∗⟩ .
+U,d,ǫ,R
+U
+¯ ⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ d◻
+→ (qj , ◻⟨∗⟩ ◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ .
+U,d,ǫ,R
+
+U
+
+∗
+
+¯ ⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ xd◻
+→ (qj , ◻⟨∗⟩ x◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+U,d,ǫ,R
+
+U
+
+∗
+
+¯ x◻⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ df
+→ (qj , ◻⟨∗⟩ f¯x◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d, f ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+U,d,ǫ,L
+
+U
+
+¯ ⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ d◻
+→ (qj , ◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ .
+U,d,ǫ,L
+
+U
+
+∗
+
+¯ ⟨∗⟩ ) Ð
+(qi , ◻⟨∗⟩ dx◻
+→ (qj , ◻⟨∗⟩ x◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+U,d,ǫ,L
+∗
+U
+(qi , ◻⟨∗⟩ xf d̄◻⟨∗⟩ ) Ð
+→ (qj , ◻⟨∗⟩ xf¯◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d, f ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+U,ǫ,d,R
+
+U
+
+→ (qj , ◻⟨∗⟩ d◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ .
+(qi , ◻⟨∗⟩ ) Ð
+U,ǫ,d,R
+
+U
+
+∗
+
+(qi , ◻⟨∗⟩ f x◻⟨∗⟩ ) Ð
+→ (qj , ◻⟨∗⟩ df¯x◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+U,ǫ,d,L
+
+U
+
+(qi , ◻⟨∗⟩ ) Ð
+→ (qj , ◻⟨∗⟩ d◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ .
+U,ǫ,d,L
+∗
+U
+→ (qj , ◻⟨∗⟩ xf¯d◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d, f ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+(qi , ◻⟨∗⟩ xf ◻⟨∗⟩ ) Ð
+U,ǫ,ǫ,R
+
+U
+
+→ (qj , ◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj .
+(qi , ◻⟨∗⟩ ) Ð
+U,ǫ,ǫ,R
+
+U
+
+→ (qj , ◻⟨∗⟩ f¯x◻⟨∗⟩ ) if and only if qi ÐÐÐÐ→ qj , where d ∈ Γ⟨k⟩ .
+(qi , ◻⟨∗⟩ f x◻⟨∗⟩ ) Ð
+U
+
+U,ǫ,ǫ,L
+
+→ (qj , ◻⟨∗⟩ ) if and only if qi ÐÐÐ→ qj .
+(qi , ◻⟨∗⟩ ) Ð
+U,ǫ,ǫ,L
+∗
+U
+→ (qj , ◻⟨∗⟩ xf¯◻⟨∗⟩ ) if and only if qi ÐÐÐ→ qj , where f ∈ Γ⟨k⟩ , x ∈ Γ⟨∗⟩ .
+(qi , ◻⟨∗⟩ xf ◻⟨∗⟩ ) Ð
+
+Similarly to the deﬁnition of path for step automata, we can deﬁne the path Ð
+↠ of transition →.
+Deﬁnition 5.5 (Language accepted by an STM). Let M = (Q, q0 , F, Σ, Γ, δ, γ, η) be an STM. The
+w
+¯, ◻
+¯ , ◻⟨∗⟩∗ ), q ′ ∈
+¯, ◻
+¯ , ◻⟨∗⟩∗ ) Ð
+↠ (q ′ , ◻
+language accepted by M , is the set LM = {w ∈ SCP(Σ)∗ ∶ (q0 , ◻
+F }.
+
+5.2
+
+Church-Turing Thesis
+
+Deﬁnition 5.6 (Computation of an STM). An atomic action a ∈ Σ is the one that an STM can
+compute individually, and correspondingly, a step contains some atomic actions without partial
+orders between them pairwise. We say the computation of an STM, if the STM do computations
+step by step from the initial state to one of the ﬁnal states. And we say that the STM computes
+the function f on a domain of data Γ∗ if for all inputs w ∈ Γ∗ , it has the outputs f (w).
+Deﬁnition 5.7 (Computability). A problem is computable if it can be computed by a classical
+Turing machine. An algorithm for a function is a classical Turing machine computing this
+function.
+Theorem 5.8. The class of computable languages and functions deﬁned by an STM is the same
+as the class of computable languages and functions deﬁned by a classical Turing machine.
+
+18
+
+References
+[1] A. M. Turing, On computable numbers, with an application to the entscheidungsproblem, Proceedings of the London Mathematical Society 42 (2) (1936) 230–265.
+doi:10.1112/plms/s2-42.1.230.
+[2] A. M. Turing, On computable numbers, with an application to the entscheidungsproblem. a correction, Proceedings of the London Mathematical Society 43 (6) (1937) 544–546.
+doi:10.1112/plms/s2-43.6.544.
+[3] F. C. Hennie, R. E. Stearns, Two-tape simulation of multitape turing machines, Journal of
+the ACM (JACM) 13 (4) (1966) 533–546. doi:10.1145/321356.321362.
+[4] Y. Igarashi, N. Honda, Deterministic multitape automata computations, Journal of Computer and System Sciences 8.
+[5] J. C. M. Baeten, P. J. L. Cuijpers, B. Luttik, P. J. A. van Tilburg, A process-theoretic
+look at automata, in: Fundamentals of Software Engineering: Third IPM International
+Conference, FSEN 2009, Kish Island, Iran, April 15-17, 2009, Revised Selected Papers 3,
+Springer, 2010, pp. 1–33.
+[6] J. C. M. Baeten, P. J. L. Cuijpers, B. Luttik, P. J. A. van Tilburg, Models of computation:
+automata and processes, Technische Universiteit Eindhoven, Syllabus 2IT15 (2010).
+[7] J. C. M. Baeten, B. Luttik, P. J. A. van Tilburg, Computations and interaction, in: Distributed Computing and Internet Technology: 7th International Conference, ICDCIT 2011,
+Bhubaneshwar, India, February 9-12, 2011. Proceedings 7, Springer, 2011, pp. 35–54.
+[8] J. C. M. Baeten, B. Luttik, P. J. A. van Tilburg, Turing meets milner, in: CONCUR
+2012–Concurrency Theory: 23rd International Conference, CONCUR 2012, Newcastle upon
+Tyne, UK, September 4-7, 2012. Proceedings 23, Springer, 2012, pp. 1–20.
+[9] E. Maia, N. Moreira, R. Reis, Partial derivative and position bisimilarity automata, in:
+Implementation and Application of Automata: 19th International Conference, CIAA 2014,
+Giessen, Germany, July 30–August 2, 2014. Proceedings 19, Springer, 2014, pp. 264–277.
+[10] J. C. M. Baeten, B. B. Luttik, T. Muller, P. J. A. van Tilburg, Expressiveness modulo
+bisimilarity of regular expressions with parallel composition, Mathematical Structures in
+Computer Science 26 (6) (2016) 933–968.
+[11] J. C. M. Baeten, F. Corradini, C. A. Grabmayer, A characterization of regular expressions
+under bisimulation, Journal of the ACM (JACM) 54 (2) (2007) 6–es.
+[12] T. Kappé, P. Brunet, B. Luttik, A. Silva, F. Zanasi, On series-parallel pomset languages:
+rationality, context-freeness and automata, Journal of logical and algebraic methods in
+programming 103 (2019) 130–153.
+[13] G. van Heerdt, T. Kappé, J. Rot, A. Silva, Learning pomset automata., in: FoSSaCS, 2021,
+pp. 510–530.
+
+19
+
+[14] N. Bedon, Branching automata and pomset automata, in: 41st IARCS Annual Conference
+on Foundations of Software Technology and Theoretical Computer Science (FSTTCS 2021),
+Schloss Dagstuhl-Leibniz-Zentrum für Informatik, 2021.
+[15] Y. Wang, Computation and concurrency, arXiv preprint arXiv:2409.02595 (2024).
+[16] K. Lodaya, P. Weil, A kleene iteration for parallelism, in: Foundations of Software Technology and Theoretical Computer Science: 18th Conference, Chennai, India, December 17-19,
+1998. Proceedings 18, Springer, 1998, pp. 355–366.
+[17] K. Lodaya, P. Weil, Series-parallel posets: algebra, automata and languages, in: Annual
+Symposium on Theoretical Aspects of Computer Science, Springer, 1998, pp. 555–565.
+[18] K. Lodaya, P. Weil, Series-parallel languages and the bounded-width property, Theoretical
+Computer Science 237 (1-2) (2000) 347–380.
+[19] K. Lodaya, P. Weil, Rationality in algebras with a series operation, Information and Computation 171 (2) (2001) 269–293.
+[20] H. T. Siegelmann, Neural networks and analog computation: bBeyond the Turing limit,
+Birkhäuser Boston, Boston, MA, 1999.
+[21] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, I. Polosukhin, Attention is all you need (2023). arXiv:1706.03762.
+URL https://arxiv.org/abs/1706.03762
+[22] D. H. C. Sanford, M. Telgarsky, Transformers, parallel computation, and logarithmic depth,
+Under reviewPreprint, available at arXiv:2402.09268 (2024).
+[23] W. Merrill, A. Sabharwal, The parallelism tradeoﬀ: Limitations of log-precision transformers, Transactions of the Association for Computational Linguistics 11.
+[24] J. Pérez, P. Barceló, J. Marinkovic, Attention is turing complete, Journal of Machine Learning Research 22 (2021) 1–35.
+[25] T. Kappé, Concurrent kleene algebra: completeness and decidability (doctoral dissertation,
+Ph.D. thesis, UCL (University College London) (2020).
+[26] M. R. Laurence, G. Struth, Completeness theorems for bi-kleene algebras and series-parallel
+rational pomset languages, in: Proceedings of the RAMiCS. 2014, 2014, pp. 65–82.
+URL http://dx.doi.org/10.1007/978-3-319-06251-8-5
+[27] M. R. Laurence, G. Struth, Completeness theorems for pomset languages and concurrent
+kleene algebras, arXiv preprint arXiv:1705.05896 (2017).
+
+20
+
+
