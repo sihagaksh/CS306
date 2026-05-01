@@ -13,7 +13,7 @@
       flex-direction: column;
       gap: 12px;
       padding: 12px;
-      background: rgba(0,0,0,0.2);
+      background: var(--bg-panel);
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-light);
     }
@@ -41,7 +41,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255,255,255,0.05);
+      background: var(--bg-hover);
       border: 1px solid var(--border);
       border-radius: 4px;
       font-family: var(--font-mono);
@@ -95,6 +95,7 @@
       <a href="stm.html" class="badge badge-accept" style="text-decoration:none;">Step Turing Machine</a>
     </div>
     <div class="header-spacer"></div>
+    <button id="theme-toggle" class="btn btn-sm" style="margin-right:16px; background:var(--bg-panel); border-color:var(--border);" title="Toggle Dark/Light Mode">◑ Theme</button>
     <div class="acceptance-wrap">
       <span class="acceptance-label">Result</span>
       <span id="acceptance-badge" class="badge badge-neutral">—</span>
@@ -223,7 +224,16 @@
 
 <script type="module">
   import { init } from './stm-ui.js';
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', () => {
+    init();
+    const toggle = document.getElementById('theme-toggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+      });
+    }
+  });
 </script>
 
 </body>

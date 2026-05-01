@@ -27,6 +27,7 @@
       <a href="stm.html" class="badge badge-neutral" style="text-decoration:none;">Step Turing Machine</a>
     </div>
     <div class="header-spacer"></div>
+    <button id="theme-toggle" class="btn btn-sm" style="margin-right:16px; background:var(--bg-panel); border-color:var(--border);" title="Toggle Dark/Light Mode">◑ Theme</button>
     <div class="acceptance-wrap">
       <span class="acceptance-label">Result</span>
       <span id="acceptance-badge" class="badge badge-neutral">—</span>
@@ -226,7 +227,16 @@
 <!-- ════════════════ Boot ════════════════ -->
 <script type="module">
   import { init } from './ui.js';
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', () => {
+    init();
+    const toggle = document.getElementById('theme-toggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+      });
+    }
+  });
 </script>
 
 </body>
