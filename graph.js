@@ -9,18 +9,18 @@ let _nodeGroup, _linkGroup, _labelGroup;
 let _currentHighlight = new Set(); // IDs of currently active states
 
 const PALETTE = {
-  node:         '#1e2a3a',
-  nodeStroke:   '#3b82f6',
-  nodeStart:    '#1d4ed8',
-  nodeAccept:   '#059669',
-  nodeActive:   '#f59e0b',
-  nodeStartAccept: '#7c3aed',
-  edgeSeq:      '#60a5fa',
-  edgeStep:     '#f472b6',
-  edgeLabel:    '#e2e8f0',
-  text:         '#f1f5f9',
-  textMuted:    '#94a3b8',
-  background:   '#0f172a'
+  node:         'var(--bg-panel-2)',
+  nodeStroke:   'var(--accent)',
+  nodeStart:    'var(--accent-2)',
+  nodeAccept:   'var(--green)',
+  nodeActive:   'var(--gold)',
+  nodeStartAccept: 'var(--pink)',
+  edgeSeq:      'var(--accent)',
+  edgeStep:     'var(--pink)',
+  edgeLabel:    'var(--text)',
+  text:         'var(--text)',
+  textMuted:    'var(--text-muted)',
+  background:   'transparent'
 };
 
 /**
